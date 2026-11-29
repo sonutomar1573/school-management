@@ -65,7 +65,7 @@ export default function LoginPage() {
             <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
               <GraduationCap className="w-6 h-6" />
             </div>
-            <span className="text-xl font-bold tracking-tight">SchoolChalo</span>
+            <span className="text-xl font-bold tracking-tight">SP Public School</span>
           </Link>
 
           <div className="mt-16 max-w-md">
@@ -98,7 +98,7 @@ export default function LoginPage() {
         </div>
 
         <p className="text-xs text-slate-400">
-          SchoolChalo ERP • Secure JWT Session Authentication
+          SP Public School ERP • Secure JWT Session Authentication
         </p>
       </div>
 

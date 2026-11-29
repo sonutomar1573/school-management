@@ -14,7 +14,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-white leading-none">SchoolChalo</h1>
+              <h1 className="text-lg font-bold tracking-tight text-white leading-none">SP Public School</h1>
               <p className="text-[11px] font-medium uppercase tracking-wider text-indigo-300 mt-1">
                 Admin Workspace
               </p>

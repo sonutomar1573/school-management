@@ -14,7 +14,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
       <aside className="w-full md:w-64 shrink-0 bg-white border-r border-gray-200 flex flex-col justify-between p-4">
         <div>
           <div className="px-4 py-3 mb-6">
-            <h1 className="text-xl font-bold text-green-600">SchoolChalo</h1>
+            <h1 className="text-xl font-bold text-green-600">SP Public School</h1>
             <p className="text-xs text-gray-500">Teacher Portal</p>
           </div>
           <nav className="flex flex-wrap gap-1.5 md:block md:space-y-1">

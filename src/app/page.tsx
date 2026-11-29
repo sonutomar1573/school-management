@@ -52,7 +52,7 @@ export default function Home() {
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <span className="font-bold text-lg tracking-tight text-slate-900">SchoolChalo</span>
+              <span className="font-bold text-lg tracking-tight text-slate-900">SP Public School</span>
               <span className="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
                 Campus ERP
               </span>
@@ -163,7 +163,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-6 px-4 text-center text-xs text-slate-500">
-        SchoolChalo Academic Management System • Built with Next.js, Prisma & PostgreSQL
+        SP Public School Academic Management System • Built with Next.js, Prisma & PostgreSQL
       </footer>
     </div>
   );
