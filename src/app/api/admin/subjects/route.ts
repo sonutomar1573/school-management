@@ -37,3 +37,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Subject already exists in this class" }, { status: 409 });
   }
 }
+
+export async function DELETE(req: Request) {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ error: "Subject ID is required" }, { status: 400 });
+  }
+
+  try {
+    await prisma.subject.delete({ where: { id } });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Failed to remove subject" }, { status: 500 });
+  }
+}

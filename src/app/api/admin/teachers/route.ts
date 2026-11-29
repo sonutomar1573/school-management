@@ -68,3 +68,58 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Mobile number already registered" }, { status: 409 });
   }
 }
+
+export async function DELETE(req: Request) {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ error: "Teacher ID is required" }, { status: 400 });
+  }
+
+  try {
+    const teacher = await prisma.teacher.findUnique({
+      where: { id },
+      include: { user: true },
+    });
+
+    if (!teacher) {
+      return NextResponse.json({ error: "Teacher not found" }, { status: 404 });
+    }
+
+    const suffix = `_del_${Date.now()}`;
+
+    await prisma.$transaction([
+      prisma.section.updateMany({
+        where: { classTeacherId: teacher.id },
+        data: { classTeacherId: null },
+      }),
+      prisma.subject.updateMany({
+        where: { teacherId: teacher.id },
+        data: { teacherId: null },
+      }),
+      prisma.user.update({
+        where: { id: teacher.userId },
+        data: {
+          isActive: false,
+          identifier: `${teacher.user.identifier}${suffix}`,
+        },
+      }),
+      prisma.teacher.update({
+        where: { id: teacher.id },
+        data: {
+          isDeleted: true,
+          mobile: `${teacher.mobile}${suffix}`,
+        },
+      }),
+    ]);
+
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Failed to remove teacher" }, { status: 500 });
+  }
+}

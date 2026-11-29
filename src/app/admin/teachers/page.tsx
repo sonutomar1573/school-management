@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Trash2 } from "lucide-react";
 
 type Section = { id: string; name: string; class?: { name: string } };
 type ClassItem = { id: string; name: string; sections: Section[] };
@@ -21,6 +21,8 @@ export default function TeachersPage() {
   const [subject, setSubject] = useState("");
   const [sectionId, setSectionId] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   async function loadData() {
     const [tRes, cRes] = await Promise.all([
@@ -38,6 +40,7 @@ export default function TeachersPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setSuccess("");
 
     const res = await fetch("/api/admin/teachers", {
       method: "POST",
@@ -56,6 +59,7 @@ export default function TeachersPage() {
       return;
     }
 
+    setSuccess(`Added teacher ${name} (Login ID: ${mobile}, Default Pass: Teacher@123)`);
     setName("");
     setMobile("");
     setSubject("");
@@ -63,16 +67,49 @@ export default function TeachersPage() {
     loadData();
   }
 
+  async function handleRemoveTeacher(teacher: Teacher) {
+    if (!window.confirm(`Remove teacher "${teacher.name}" (${teacher.mobile}) from the portal?`)) {
+      return;
+    }
+
+    setError("");
+    setSuccess("");
+    setRemovingId(teacher.id);
+
+    const res = await fetch(`/api/admin/teachers?id=${teacher.id}`, {
+      method: "DELETE",
+    });
+
+    setRemovingId(null);
+
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error || "Failed to remove teacher");
+      return;
+    }
+
+    setSuccess(`Removed teacher ${teacher.name}.`);
+    loadData();
+  }
+
   return (
-    <div className="max-w-5xl">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">Teacher Management</h1>
+    <div className="max-w-5xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Teacher Management</h1>
+        <p className="text-sm text-slate-500 mt-1">Register faculty accounts, assign class teachers, or remove access.</p>
+      </div>
 
       {error && (
-        <div className="mb-4 p-3 text-sm text-red-700 bg-red-50 rounded-lg border border-red-200">{error}</div>
+        <div className="p-3.5 text-sm text-red-700 bg-red-50 rounded-xl border border-red-200">{error}</div>
+      )}
+      {success && (
+        <div className="p-3.5 text-sm text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200">{success}</div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm mb-8">
-        <h2 className="text-sm font-semibold text-gray-700 uppercase mb-4">Add New Teacher (Default Password: Teacher@123)</h2>
+      <form onSubmit={handleSubmit} className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-4">
+          Add New Teacher (Default Password: Teacher@123)
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <input
             type="text"
@@ -80,7 +117,7 @@ export default function TeachersPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Teacher Name"
-            className="px-3 py-2 border rounded-lg text-gray-900"
+            className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <input
             type="text"
@@ -88,19 +125,19 @@ export default function TeachersPage() {
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
             placeholder="Mobile (Login ID)"
-            className="px-3 py-2 border rounded-lg text-gray-900"
+            className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <input
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="Subject (e.g., Maths)"
-            className="px-3 py-2 border rounded-lg text-gray-900"
+            className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <select
             value={sectionId}
             onChange={(e) => setSectionId(e.target.value)}
-            className="px-3 py-2 border rounded-lg text-gray-900 bg-white"
+            className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="">Assign Class Teacher (Optional)</option>
             {classes.map((cls) =>
@@ -114,37 +151,49 @@ export default function TeachersPage() {
         </div>
         <button
           type="submit"
-          className="mt-4 flex items-center gap-2 px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700"
+          className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition shadow-sm cursor-pointer"
         >
           <UserPlus className="w-4 h-4" /> Add Teacher
         </button>
       </form>
 
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <table className="block w-full overflow-x-auto md:table w-full text-left border-collapse">
-          <thead className="bg-gray-50 border-b text-xs uppercase text-gray-500">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <table className="block w-full overflow-x-auto md:table text-left border-collapse">
+          <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
             <tr>
               <th className="p-4">Name</th>
               <th className="p-4">Mobile (Login ID)</th>
               <th className="p-4">Subject</th>
               <th className="p-4">Class Teacher Of</th>
+              <th className="p-4 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y text-sm text-gray-800">
+          <tbody className="divide-y divide-slate-100 text-sm text-slate-800">
             {teachers.length === 0 ? (
               <tr>
-                <td colSpan={4} className="p-6 text-center text-gray-400">No teachers added yet.</td>
+                <td colSpan={5} className="p-8 text-center text-slate-400">No teachers added yet.</td>
               </tr>
             ) : (
               teachers.map((t) => (
-                <tr key={t.id} className="hover:bg-gray-50">
-                  <td className="p-4 font-medium">{t.name}</td>
-                  <td className="p-4">{t.mobile}</td>
+                <tr key={t.id} className="hover:bg-indigo-50/40 transition">
+                  <td className="p-4 font-medium text-slate-900">{t.name}</td>
+                  <td className="p-4 font-mono text-xs">{t.mobile}</td>
                   <td className="p-4">{t.subjectSpecialization || "-"}</td>
                   <td className="p-4">
                     {t.assignedSections.length > 0
                       ? t.assignedSections.map((s) => `${s.class.name} (${s.name})`).join(", ")
                       : "-"}
+                  </td>
+                  <td className="p-4 text-right">
+                    <button
+                      type="button"
+                      disabled={removingId === t.id}
+                      onClick={() => handleRemoveTeacher(t)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200/80 rounded-lg transition disabled:opacity-50 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      {removingId === t.id ? "Removing..." : "Remove"}
+                    </button>
                   </td>
                 </tr>
               ))

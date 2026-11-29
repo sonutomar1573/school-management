@@ -50,7 +50,6 @@ export async function POST(req: Request) {
     const parentHash = await bcrypt.hash("Parent@123", 10);
 
     const student = await prisma.$transaction(async (tx) => {
-      // Find existing parent by mobile or create new Parent + User
       let parent = await tx.parent.findUnique({ where: { mobile: parentMobile.trim() } });
 
       if (!parent) {
@@ -97,5 +96,52 @@ export async function POST(req: Request) {
       { error: "Roll number already exists in this class/section, or parent mobile conflict" },
       { status: 409 }
     );
+  }
+}
+
+export async function DELETE(req: Request) {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ error: "Student ID is required" }, { status: 400 });
+  }
+
+  try {
+    const student = await prisma.student.findUnique({
+      where: { id },
+      include: { user: true },
+    });
+
+    if (!student) {
+      return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    }
+
+    const suffix = `_del_${Date.now()}`;
+
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: student.userId },
+        data: {
+          isActive: false,
+          identifier: `${student.user.identifier}${suffix}`,
+        },
+      }),
+      prisma.student.update({
+        where: { id: student.id },
+        data: {
+          isDeleted: true,
+          rollNumber: `${student.rollNumber}${suffix}`,
+        },
+      }),
+    ]);
+
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Failed to remove student" }, { status: 500 });
   }
 }
