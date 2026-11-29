@@ -51,6 +51,9 @@ export default function ForgotPasswordPage() {
     setIdentifier(data.identifier);
     setDestination(data.destination);
     setOtpInput("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setShowPassword(false);
     setStep(2);
   }
 
@@ -82,6 +85,9 @@ export default function ForgotPasswordPage() {
       return;
     }
 
+    setOtpInput("");
+    setNewPassword("");
+    setConfirmPassword("");
     setStep(3);
   }
 
@@ -130,7 +136,7 @@ export default function ForgotPasswordPage() {
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-6 sm:p-8">
             <h1 className="text-2xl font-bold text-slate-900">Change Password</h1>
             <p className="text-sm text-slate-500 mt-1 mb-6">
-              {step === 1 && "Enter your User ID to send a 6-digit OTP to your registered email."}
+              {step === 1 && "Enter your User ID or registered Email to receive a 6-digit OTP."}
               {step === 2 && `Enter the 6-digit OTP sent to ${destination}.`}
               {step === 3 && "Your account password has been updated."}
             </p>
@@ -143,15 +149,17 @@ export default function ForgotPasswordPage() {
 
             {/* STEP 1: Enter User ID & Send OTP Email */}
             {step === 1 && (
-              <form onSubmit={handleGenerateOtp} className="space-y-4">
+              <form key="step-1-form" onSubmit={handleGenerateOtp} autoComplete="off" className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                    User ID (Email / Mobile / Roll ID)
+                    User ID or Registered Email
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
+                      name="reset_identifier"
+                      autoComplete="off"
                       required
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
@@ -173,7 +181,7 @@ export default function ForgotPasswordPage() {
 
             {/* STEP 2: Verify Email OTP & Set New Password */}
             {step === 2 && (
-              <form onSubmit={handleResetPassword} className="space-y-4">
+              <form key="step-2-form" onSubmit={handleResetPassword} autoComplete="off" className="space-y-4">
                 <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
                   <MailCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
@@ -202,7 +210,11 @@ export default function ForgotPasswordPage() {
                     <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
+                      name="otp_verification_code"
                       inputMode="numeric"
+                      autoComplete="off"
+                      readOnly
+                      onFocus={(e) => e.currentTarget.removeAttribute("readonly")}
                       maxLength={6}
                       required
                       value={otpInput}
@@ -221,6 +233,10 @@ export default function ForgotPasswordPage() {
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type={showPassword ? "text" : "password"}
+                      name="reset_new_password"
+                      autoComplete="new-password"
+                      readOnly
+                      onFocus={(e) => e.currentTarget.removeAttribute("readonly")}
                       required
                       minLength={6}
                       value={newPassword}
@@ -246,6 +262,10 @@ export default function ForgotPasswordPage() {
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type={showPassword ? "text" : "password"}
+                      name="reset_confirm_password"
+                      autoComplete="new-password"
+                      readOnly
+                      onFocus={(e) => e.currentTarget.removeAttribute("readonly")}
                       required
                       minLength={6}
                       value={confirmPassword}
