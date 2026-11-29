@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   RefreshCw,
+  MailCheck,
 } from "lucide-react";
 
 export default function ForgotPasswordPage() {
@@ -21,7 +22,6 @@ export default function ForgotPasswordPage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [identifier, setIdentifier] = useState("");
   const [destination, setDestination] = useState("");
-  const [generatedOtp, setGeneratedOtp] = useState("");
   const [otpInput, setOtpInput] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -44,13 +44,12 @@ export default function ForgotPasswordPage() {
     setLoading(false);
 
     if (!res.ok) {
-      setError(data.error || "Failed to generate OTP");
+      setError(data.error || "Failed to send OTP email");
       return;
     }
 
     setIdentifier(data.identifier);
     setDestination(data.destination);
-    setGeneratedOtp(data.demoOtp);
     setOtpInput("");
     setStep(2);
   }
@@ -104,16 +103,16 @@ export default function ForgotPasswordPage() {
               Account Security
             </span>
             <h2 className="mt-5 text-3xl font-bold leading-snug">
-              OTP-Verified Password Recovery & Update
+              Email OTP Password Recovery & Update
             </h2>
             <p className="mt-4 text-sm text-slate-300 leading-relaxed">
-              Generate a one-time 6-digit verification code for your Admin, Teacher, Student, or Parent account to set a new password securely.
+              A single-use 6-digit verification code is sent directly to your registered Email ID to verify your identity before updating your password.
             </p>
           </div>
         </div>
 
         <p className="text-xs text-slate-400">
-          SP Public School ERP • Hashed Single-Use OTP Verification
+          SP Public School ERP • Encrypted Email OTP Verification
         </p>
       </div>
 
@@ -131,8 +130,8 @@ export default function ForgotPasswordPage() {
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-6 sm:p-8">
             <h1 className="text-2xl font-bold text-slate-900">Change Password</h1>
             <p className="text-sm text-slate-500 mt-1 mb-6">
-              {step === 1 && "Enter your User ID to generate a 6-digit verification OTP."}
-              {step === 2 && `Enter the 6-digit OTP generated for ${destination}.`}
+              {step === 1 && "Enter your User ID to send a 6-digit OTP to your registered email."}
+              {step === 2 && `Enter the 6-digit OTP sent to ${destination}.`}
               {step === 3 && "Your account password has been updated."}
             </p>
 
@@ -142,7 +141,7 @@ export default function ForgotPasswordPage() {
               </div>
             )}
 
-            {/* STEP 1: Enter User ID & Generate OTP */}
+            {/* STEP 1: Enter User ID & Send OTP Email */}
             {step === 1 && (
               <form onSubmit={handleGenerateOtp} className="space-y-4">
                 <div>
@@ -167,30 +166,23 @@ export default function ForgotPasswordPage() {
                   disabled={loading}
                   className="w-full py-2.5 px-4 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 disabled:opacity-50 transition shadow-sm cursor-pointer"
                 >
-                  {loading ? "Generating OTP..." : "Generate 6-Digit OTP"}
+                  {loading ? "Sending OTP to Email..." : "Send 6-Digit OTP to Email"}
                 </button>
               </form>
             )}
 
-            {/* STEP 2: Verify OTP & Set New Password */}
+            {/* STEP 2: Verify Email OTP & Set New Password */}
             {step === 2 && (
               <form onSubmit={handleResetPassword} className="space-y-4">
-                {generatedOtp && (
-                  <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold text-indigo-800">Generated Verification OTP</p>
-                      <p className="text-[11px] text-indigo-600">Valid for 10 minutes • Sent to {destination}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setOtpInput(generatedOtp)}
-                      title="Click to auto-fill OTP"
-                      className="font-mono text-base font-bold tracking-widest px-3 py-1.5 rounded-lg bg-white text-indigo-700 border border-indigo-200 shadow-sm hover:bg-indigo-600 hover:text-white transition cursor-pointer"
-                    >
-                      {generatedOtp}
-                    </button>
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+                  <MailCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-emerald-800">OTP Sent to {destination}</p>
+                    <p className="text-[11px] text-emerald-700 mt-0.5">
+                      Check your email inbox (or Spam folder) and enter the 6-digit code below within 10 minutes.
+                    </p>
                   </div>
-                )}
+                </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
@@ -203,7 +195,7 @@ export default function ForgotPasswordPage() {
                       disabled={loading}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer"
                     >
-                      <RefreshCw className="w-3 h-3" /> Regenerate OTP
+                      <RefreshCw className="w-3 h-3" /> Resend OTP
                     </button>
                   </div>
                   <div className="relative">
@@ -215,7 +207,7 @@ export default function ForgotPasswordPage() {
                       required
                       value={otpInput}
                       onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
-                      placeholder="Enter 6-digit OTP"
+                      placeholder="Enter 6-digit OTP from email"
                       className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-mono tracking-widest text-sm"
                     />
                   </div>

@@ -27,10 +27,15 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { name, mobile, subjectSpecialization, sectionId } = await req.json();
+    const { name, mobile, email, subjectSpecialization, sectionId } = await req.json();
 
     if (!name?.trim() || !mobile?.trim()) {
       return NextResponse.json({ error: "Name and mobile are required" }, { status: 400 });
+    }
+
+    const cleanEmail = email?.trim().toLowerCase() || null;
+    if (cleanEmail && !cleanEmail.includes("@")) {
+      return NextResponse.json({ error: "Please enter a valid email address" }, { status: 400 });
     }
 
     const passwordHash = await bcrypt.hash("Teacher@123", 10);
@@ -49,6 +54,7 @@ export async function POST(req: Request) {
           userId: user.id,
           name: name.trim(),
           mobile: mobile.trim(),
+          email: cleanEmail,
           subjectSpecialization: subjectSpecialization?.trim() || null,
         },
       });
@@ -66,6 +72,34 @@ export async function POST(req: Request) {
     return NextResponse.json(teacher, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Mobile number already registered" }, { status: 409 });
+  }
+}
+
+export async function PATCH(req: Request) {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { id, email } = await req.json();
+    if (!id) {
+      return NextResponse.json({ error: "Teacher ID is required" }, { status: 400 });
+    }
+
+    const cleanEmail = email?.trim().toLowerCase() || null;
+    if (cleanEmail && !cleanEmail.includes("@")) {
+      return NextResponse.json({ error: "Please enter a valid email address" }, { status: 400 });
+    }
+
+    const updated = await prisma.teacher.update({
+      where: { id },
+      data: { email: cleanEmail },
+    });
+
+    return NextResponse.json(updated);
+  } catch {
+    return NextResponse.json({ error: "Failed to update teacher email" }, { status: 500 });
   }
 }
 

@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
-import { UserPlus, Trash2 } from "lucide-react";
+import { UserPlus, Trash2, Mail, Pencil, Check, X } from "lucide-react";
 
 type Section = { id: string; name: string };
 type ClassItem = { id: string; name: string; sections: Section[] };
@@ -9,6 +9,7 @@ type Student = {
   id: string;
   rollNumber: string;
   name: string;
+  email: string | null;
   user: { identifier: string };
   class: { name: string };
   section: { name: string };
@@ -19,6 +20,7 @@ export default function StudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [rollNumber, setRollNumber] = useState("");
   const [classId, setClassId] = useState("");
   const [sectionId, setSectionId] = useState("");
@@ -27,6 +29,8 @@ export default function StudentsPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editEmail, setEditEmail] = useState("");
 
   async function loadData() {
     const [sRes, cRes] = await Promise.all([
@@ -51,7 +55,7 @@ export default function StudentsPage() {
     const res = await fetch("/api/admin/students", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, rollNumber, classId, sectionId, parentName, parentMobile }),
+      body: JSON.stringify({ name, email, rollNumber, classId, sectionId, parentName, parentMobile }),
     });
 
     const data = await res.json();
@@ -60,11 +64,33 @@ export default function StudentsPage() {
       return;
     }
 
-    setSuccess(`Registered! Student Login ID: ${data.studentLoginId} (Pass: Student@123) | Parent Login: ${parentMobile} (Pass: Parent@123)`);
+    setSuccess(`Registered! Student Login ID: ${data.studentLoginId} (Pass: Student@123) | Email: ${email}`);
     setName("");
+    setEmail("");
     setRollNumber("");
     setParentName("");
     setParentMobile("");
+    loadData();
+  }
+
+  async function handleSaveEmail(studentId: string) {
+    setError("");
+    setSuccess("");
+
+    const res = await fetch("/api/admin/students", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: studentId, email: editEmail }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || "Failed to update email");
+      return;
+    }
+
+    setEditingId(null);
+    setSuccess("Student email ID updated.");
     loadData();
   }
 
@@ -94,10 +120,12 @@ export default function StudentsPage() {
   }
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="max-w-7xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Student Management</h1>
-        <p className="text-sm text-slate-500 mt-1">Enroll new students, view login IDs, or remove student access.</p>
+        <p className="text-sm text-slate-500 mt-1">
+          Enroll students, manage their email IDs for OTP password resets, or remove student access.
+        </p>
       </div>
 
       {error && (
@@ -109,13 +137,21 @@ export default function StudentsPage() {
 
       <form onSubmit={handleSubmit} className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
         <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-4">Register New Student</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Student Full Name"
+            className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Student Email ID (for OTP)"
             className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <select
@@ -166,7 +202,7 @@ export default function StudentsPage() {
             value={parentMobile}
             onChange={(e) => setParentMobile(e.target.value)}
             placeholder="Parent Mobile (Parent Login ID)"
-            className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 md:col-span-2"
           />
         </div>
         <button
@@ -185,6 +221,7 @@ export default function StudentsPage() {
               <th className="p-4">Student Name</th>
               <th className="p-4">Class / Section</th>
               <th className="p-4">Student Login ID</th>
+              <th className="p-4">Email ID (OTP)</th>
               <th className="p-4">Parent & Mobile</th>
               <th className="p-4 text-right">Action</th>
             </tr>
@@ -192,7 +229,7 @@ export default function StudentsPage() {
           <tbody className="divide-y divide-slate-100 text-sm text-slate-800">
             {students.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-400">No students registered yet.</td>
+                <td colSpan={7} className="p-8 text-center text-slate-400">No students registered yet.</td>
               </tr>
             ) : (
               students.map((s) => (
@@ -204,6 +241,57 @@ export default function StudentsPage() {
                     <span className="font-mono text-xs px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
                       {s.user.identifier}
                     </span>
+                  </td>
+                  <td className="p-4">
+                    {editingId === s.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="email"
+                          value={editEmail}
+                          onChange={(e) => setEditEmail(e.target.value)}
+                          placeholder="student@gmail.com"
+                          className="px-2.5 py-1 text-xs border border-indigo-300 rounded-lg text-slate-900 w-44 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveEmail(s.id)}
+                          className="p-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                          title="Save Email"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="p-1.5 rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer"
+                          title="Cancel"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        {s.email ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs text-slate-700">
+                            <Mail className="w-3.5 h-3.5 text-indigo-500" />
+                            {s.email}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-amber-600 font-medium">Not set</span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(s.id);
+                            setEditEmail(s.email || "");
+                          }}
+                          className="p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
+                          title="Edit Email ID"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
                   </td>
                   <td className="p-4">{s.parent.name} ({s.parent.mobile})</td>
                   <td className="p-4 text-right">

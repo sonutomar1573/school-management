@@ -30,10 +30,15 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { name, rollNumber, classId, sectionId, parentName, parentMobile, address } = await req.json();
+    const { name, email, rollNumber, classId, sectionId, parentName, parentMobile, address } = await req.json();
 
     if (!name?.trim() || !rollNumber?.trim() || !classId || !sectionId || !parentName?.trim() || !parentMobile?.trim()) {
       return NextResponse.json({ error: "All required fields must be filled" }, { status: 400 });
+    }
+
+    const cleanEmail = email?.trim().toLowerCase() || null;
+    if (cleanEmail && !cleanEmail.includes("@")) {
+      return NextResponse.json({ error: "Please enter a valid email address" }, { status: 400 });
     }
 
     const [cls, sec] = await Promise.all([
@@ -82,6 +87,7 @@ export async function POST(req: Request) {
           userId: studentUser.id,
           rollNumber: rollNumber.trim(),
           name: name.trim(),
+          email: cleanEmail,
           address: address?.trim() || null,
           classId,
           sectionId,
@@ -96,6 +102,34 @@ export async function POST(req: Request) {
       { error: "Roll number already exists in this class/section, or parent mobile conflict" },
       { status: 409 }
     );
+  }
+}
+
+export async function PATCH(req: Request) {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { id, email } = await req.json();
+    if (!id) {
+      return NextResponse.json({ error: "Student ID is required" }, { status: 400 });
+    }
+
+    const cleanEmail = email?.trim().toLowerCase() || null;
+    if (cleanEmail && !cleanEmail.includes("@")) {
+      return NextResponse.json({ error: "Please enter a valid email address" }, { status: 400 });
+    }
+
+    const updated = await prisma.student.update({
+      where: { id },
+      data: { email: cleanEmail },
+    });
+
+    return NextResponse.json(updated);
+  } catch {
+    return NextResponse.json({ error: "Failed to update student email" }, { status: 500 });
   }
 }
 
