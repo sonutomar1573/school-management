@@ -32,6 +32,13 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
             <span>Public Landing Page</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
+          <Link
+            href="/forgot-password"
+            className="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+          >
+            <span>Change Password (OTP)</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
           <div className="bg-white rounded-xl p-1 shadow-sm">
             <LogoutButton />
           </div>

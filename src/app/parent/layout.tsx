@@ -26,6 +26,9 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
             <Home className="w-3.5 h-3.5" />
             Home
           </Link>
+          <Link href="/forgot-password" className="px-3 py-2 text-xs font-semibold text-slate-600 hover:text-indigo-600 rounded-xl hover:bg-slate-100 transition">
+            Change Password
+          </Link>
           <div className="w-28 sm:w-32">
             <LogoutButton />
           </div>
