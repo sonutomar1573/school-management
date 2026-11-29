@@ -1,6 +1,7 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import StudentReportView from "@/components/StudentReportView";
+import StudentFeesSection from "@/components/StudentFeesSection";
 import { GraduationCap, CheckCircle2, FileSpreadsheet, Phone } from "lucide-react";
 
 export default async function StudentDashboard() {
@@ -93,6 +94,8 @@ export default async function StudentDashboard() {
       </div>
 
       {/* Detailed Attendance & Mark Sheet */}
+      <StudentFeesSection studentId={student.id} studentName={student.name} classLabel={`${student.class.name}-${student.section.name}`} />
+
       <StudentReportView student={student} />
     </div>
   );

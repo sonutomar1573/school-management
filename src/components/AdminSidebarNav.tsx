@@ -8,6 +8,7 @@ import {
   Users,
   GraduationCap,
   FileSpreadsheet,
+  IndianRupee,
 } from "lucide-react";
 
 const navItems = [
@@ -16,6 +17,7 @@ const navItems = [
   { href: "/admin/teachers", label: "Teachers", icon: Users },
   { href: "/admin/students", label: "Students", icon: GraduationCap },
   { href: "/admin/exams", label: "Exams & Results", icon: FileSpreadsheet },
+  { href: "/admin/fees", label: "Fees & Paytm", icon: IndianRupee },
 ];
 
 export default function AdminSidebarNav() {

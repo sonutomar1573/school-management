@@ -105,7 +105,8 @@ model Student {
   parent     Parent       @relation(fields: [parentId], references: [id])
 
   attendance Attendance[]
-  marks      Mark[]
+  marks       Mark[]
+  feeInvoices FeeInvoice[]
 
   // Roll Number + Class + Section = Unique Identity
   @@unique([classId, sectionId, rollNumber])
@@ -162,4 +163,33 @@ model Mark {
   subject       Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   @@unique([examId, studentId, subjectId])
+}
+
+enum FeeStatus {
+  PENDING
+  VERIFYING
+  PAID
+}
+
+model SchoolSetting {
+  id           String   @id @default("default")
+  paytmUpiId   String   @default("")
+  merchantName String   @default("SP Public School")
+  updatedAt    DateTime @updatedAt
+}
+
+model FeeInvoice {
+  id          String    @id @default(cuid())
+  receiptNo   String    @unique
+  title       String
+  amount      Float
+  dueDate     DateTime?
+  status      FeeStatus @default(PENDING)
+  paymentMode String?
+  utrNumber   String?
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  studentId   String
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 }

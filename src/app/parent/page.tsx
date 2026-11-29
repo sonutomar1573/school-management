@@ -1,6 +1,7 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import StudentReportView from "@/components/StudentReportView";
+import StudentFeesSection from "@/components/StudentFeesSection";
 import { Users, Phone, GraduationCap } from "lucide-react";
 
 export default async function ParentDashboard() {
@@ -76,6 +77,8 @@ export default async function ParentDashboard() {
                   <Phone className="w-3.5 h-3.5" /> {parent.mobile}
                 </span>
               </div>
+
+              <StudentFeesSection studentId={student.id} studentName={student.name} classLabel={`${student.class.name}-${student.section.name}`} />
 
               <StudentReportView student={student} />
             </div>
