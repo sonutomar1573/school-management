@@ -18,6 +18,7 @@ export default function TeacherMarksPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [scores, setScores] = useState<Record<string, string>>({});
   const [savedMsg, setSavedMsg] = useState("");
+  const [saving, setSaving] = useState(false);
 
   async function loadData(secId: string, exId: string, subId: string) {
     const q = new URLSearchParams();
@@ -63,31 +64,63 @@ export default function TeacherMarksPage() {
 
     if (!examId || !subjectId || entries.length === 0) return;
 
+    setSaving(true);
     const res = await fetch("/api/teacher/marks", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ examId, subjectId, maxMarks: Number(maxMarks), entries }),
     });
+    setSaving(false);
     if (res.ok) setSavedMsg("Marks saved successfully!");
   }
 
   return (
-    <div className="max-w-4xl">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">Enter Student Marks</h1>
+    <div className="max-w-5xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Enter Student Marks</h1>
+        <p className="text-sm text-slate-500 mt-1">Select an exam, class section, and subject to record student scores.</p>
+      </div>
 
-      <div className="flex flex-wrap gap-3 mb-6 bg-white p-4 rounded-xl border border-gray-200">
-        <select value={examId} onChange={(e) => setExamId(e.target.value)} className="px-3 py-2 border rounded-lg text-gray-900 bg-white">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <select
+          value={examId}
+          onChange={(e) => setExamId(e.target.value)}
+          className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        >
           <option value="">Select Exam</option>
-          {exams.map((ex) => <option key={ex.id} value={ex.id}>{ex.name}</option>)}
+          {exams.map((ex) => (
+            <option key={ex.id} value={ex.id}>
+              {ex.name}
+            </option>
+          ))}
         </select>
 
-        <select value={sectionId} onChange={(e) => { setSectionId(e.target.value); setSubjectId(""); }} className="px-3 py-2 border rounded-lg text-gray-900 bg-white">
-          {sections.map((s) => <option key={s.id} value={s.id}>{s.class.name} - Section {s.name}</option>)}
+        <select
+          value={sectionId}
+          onChange={(e) => {
+            setSectionId(e.target.value);
+            setSubjectId("");
+          }}
+          className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        >
+          {sections.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.class.name} - Section {s.name}
+            </option>
+          ))}
         </select>
 
-        <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className="px-3 py-2 border rounded-lg text-gray-900 bg-white">
+        <select
+          value={subjectId}
+          onChange={(e) => setSubjectId(e.target.value)}
+          className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        >
           <option value="">Select Subject</option>
-          {subjects.map((sub) => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
+          {subjects.map((sub) => (
+            <option key={sub.id} value={sub.id}>
+              {sub.name}
+            </option>
+          ))}
         </select>
 
         <input
@@ -95,33 +128,46 @@ export default function TeacherMarksPage() {
           value={maxMarks}
           onChange={(e) => setMaxMarks(e.target.value)}
           placeholder="Max Marks"
-          className="w-28 px-3 py-2 border rounded-lg text-gray-900"
+          className="px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
 
-        <button onClick={handleSave} className="ml-auto flex items-center gap-2 px-5 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700">
-          <Save className="w-4 h-4" /> Save Marks
+        <button
+          onClick={handleSave}
+          disabled={saving || students.length === 0}
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 text-white text-sm font-semibold rounded-xl hover:bg-emerald-700 disabled:opacity-50 transition shadow-sm cursor-pointer"
+        >
+          <Save className="w-4 h-4" />
+          {saving ? "Saving..." : "Save Marks"}
         </button>
       </div>
 
-      {savedMsg && <div className="mb-4 p-3 text-sm text-green-700 bg-green-50 rounded-lg border border-green-200">{savedMsg}</div>}
+      {savedMsg && (
+        <div className="p-3.5 text-sm text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200">
+          {savedMsg}
+        </div>
+      )}
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <table className="block w-full overflow-x-auto md:table w-full text-left border-collapse">
-          <thead className="bg-gray-50 border-b text-xs uppercase text-gray-500">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <table className="block w-full overflow-x-auto md:table text-left border-collapse">
+          <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
             <tr>
               <th className="p-4">Roll No</th>
               <th className="p-4">Student Name</th>
               <th className="p-4">Marks Obtained (out of {maxMarks})</th>
             </tr>
           </thead>
-          <tbody className="divide-y text-sm">
+          <tbody className="divide-y divide-slate-100 text-sm">
             {students.length === 0 ? (
-              <tr><td colSpan={3} className="p-6 text-center text-gray-400">No students found.</td></tr>
+              <tr>
+                <td colSpan={3} className="p-8 text-center text-slate-400">
+                  No students found.
+                </td>
+              </tr>
             ) : (
               students.map((s) => (
-                <tr key={s.id}>
-                  <td className="p-4 font-semibold text-gray-800">{s.rollNumber}</td>
-                  <td className="p-4 text-gray-800">{s.name}</td>
+                <tr key={s.id} className="hover:bg-slate-50/80 transition">
+                  <td className="p-4 font-semibold text-slate-900">{s.rollNumber}</td>
+                  <td className="p-4 font-medium text-slate-800">{s.name}</td>
                   <td className="p-4">
                     <input
                       type="number"
@@ -130,7 +176,7 @@ export default function TeacherMarksPage() {
                       value={scores[s.id] ?? ""}
                       onChange={(e) => setScores((prev) => ({ ...prev, [s.id]: e.target.value }))}
                       placeholder="Enter marks"
-                      className="w-32 px-3 py-1.5 border rounded-lg text-gray-900"
+                      className="w-36 px-3.5 py-2 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     />
                   </td>
                 </tr>
